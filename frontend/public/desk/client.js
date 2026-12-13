@@ -1,29 +1,11 @@
 export const $ = (id) => document.getElementById(id);
+
 export function notify(message, error = false) {
   $("status").textContent = message;
   $("status").classList.toggle("error", error);
 }
-export async function api(path, data) {
-  const response = await fetch(
-    path,
-    data === undefined
-      ? {}
-      : {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        },
-  );
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(
-      typeof body.detail === "string"
-        ? body.detail
-        : `请求失败（${response.status}）`,
-    );
-  }
-  return response.json();
-}
+
+/** 同一个按钮在处理中不重复触发，避免离线队列里出现两条相同观察。 */
 export function action(element, event, fn) {
   let busy = false;
   element.addEventListener(event, async (e) => {
@@ -41,6 +23,7 @@ export function action(element, event, fn) {
     }
   });
 }
+
 export function list(items, render, empty) {
   const nodes = items.map((item) => {
     const article = document.createElement("article");
@@ -48,4 +31,10 @@ export function list(items, render, empty) {
     return article;
   });
   $("items").replaceChildren(...(nodes.length ? nodes : [empty]));
+}
+
+export function coordinates(point) {
+  return point
+    ? `${point.lat.toFixed(5)}, ${point.lon.toFixed(5)}（±${Math.round(point.accuracy)} 米）`
+    : "尚未定位";
 }

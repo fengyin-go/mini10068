@@ -1,10 +1,11 @@
-const prefix = `field-notebook:${self.registration.scope}:`;
-const cacheName = prefix + "dcb085b010eb6067";
+const prefix = `engine-room-watch-desk:${self.registration.scope}:`;
+const cacheName = prefix + "20261213-01";
 const assets = [
   "./index.html",
   "./desk.css",
   "./main.js",
   "./client.js",
+  "./books.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",

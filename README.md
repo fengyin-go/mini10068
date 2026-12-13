@@ -3,7 +3,7 @@
 轮机员按路线巡检机舱设备并记录读数，缺陷和报警在交接班时逐条交接，坞修与证书到期都挂在同一台船舶上。
 
 界面使用 React + Vite + TypeScript。业务数据由
-`frontend/src/data/` 下的本地数据层提供：首次打开用示例数据播种，之后的登记、筛选与状态流转
+`frontend/src/data/` 下的本地数据层提供：首次打开用示例数据播种，之后的登记、修订与状态流转
 结果都持久化在浏览器 `localStorage` 里，刷新或重开浏览器都还在。dev server 已关掉自动打开页面，
 启动后按终端打印的地址手工打开。
 
@@ -12,10 +12,14 @@
 ```text
 .
 ├── frontend/                 React + Vite + TypeScript 前端（唯一运行单元）
-│   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/domain/           每个模块独立数据计算与状态逻辑
-│   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
+│   ├── src/views/WorkbenchView.tsx   全部模块共享工作台
+│   ├── src/domain/           每个模块独立领域服务：校验、状态机、跨模块落账与派生指标
+│   ├── src/domain/shared.ts  账本快照、动作上下文与取值工具
+│   ├── src/domain/links.ts   跨模块新行的统一构造器与来源幂等键
+│   ├── src/api/local-service.ts   幂等、版本冲突与整份台账落盘
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
+│   ├── public/desk/          移动端现场记录：巡检点观察、离线草稿与补传
+│   ├── tests/flows.test.ts   关键业务链路断言
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
 ├── .gitignore
 └── docker-compose.yml
@@ -30,6 +34,14 @@ npm run dev
 ```
 
 前端默认监听 `http://127.0.0.1:5223/`，dev server 不会自动打开浏览器，需要自己访问。
+
+类型检查与关键链路断言：
+
+```bash
+cd frontend
+npm run typecheck
+npm test
+```
 
 生产构建：
 
@@ -63,16 +75,29 @@ npm run build
 | 航海日志 | `logbook` | 航海日志 | 日志编号、船舶编号、航次编号 |
 | 巡检报告 | `report` | 报告 | 报告编号、船舶编号、报告周期 |
 
+## 贯通的数据流
+
+1. 巡检路线启用后，读数确认会按标准范围判定；超范围直接落成「超范围」并生成一条报警。
+2. 报警升级生成缺陷，缺陷评估生成修理单，修理完工回写缺陷并扣减备注里引用的备件。
+3. 值班日志提交生成待交接交接单，确认接班把该船未解除报警的处理人转给接班人，撤回时还原。
+4. 坞修开工停用该船运行中设备与路线，验收后恢复设备运行。
+5. 证书过期会拦住船舶启用，登记换证后新证有效期从换证日起算一年。
+6. 巡检报告编制按设备归属与周期汇总缺陷、报警与读数，送达后口径冻结。
+7. 油液结论异常、演练评估要求整改都会生成对应缺陷。
+8. 加油、淡水、废弃物标记异常会生成待提交的值班日志，再进入交接班链路。
+9. 现场记录页离线保存观察，恢复后按请求号幂等补传成待确认读数，同编号内容不同按冲突拒绝。
+
 ## 约定
 
-- 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走
+- 所有模块共享 `frontend/src/views/WorkbenchView.tsx`，读写统一走
   `frontend/src/api/local-service.ts`。
 - 字段、状态、动作与流转目标集中在 `frontend/src/data/modules.ts`；示例数据在
   `frontend/src/data/seed.ts`。
-- 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
-  `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
+- 状态流转、跨模块前置与联动写入在 `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
+- 每次动作都会留一张回执；同一个请求号重投只返回原回执，修订号不一致按冲突拒绝。
 - 想回到初始数据：清掉浏览器里 `engine-room-watch:entries` 这一项，或调用 `resetModule(模块)`。
 
-## 工作台使用
+## 现场记录
 
-移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，确认的日志存于 IndexedDB。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+移动入口 `/desk/index.html`。使用 HTTPS 或 localhost 首次在线打开。巡检点来自已启用路线下的运行设备，
+草稿存于 localStorage，观察存于 IndexedDB；恢复后可补传进业务台账，并支持定位、离线重开及 JSON 导出。

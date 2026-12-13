@@ -1,19 +1,26 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#166554"><title>船舶机舱巡检</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/vessel">业务模块</a><h1>船舶机舱巡检</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
+<meta name="theme-color" content="#166554"><title>船舶机舱巡检 · 现场记录</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
+</head><body><main><header><a href="/vessel">业务模块</a><h1>机舱现场记录</h1><p>按巡检点记录读数观察。首次打开后可在离线状态下继续填写、保存与补传。</p></header>
 <output id="status" aria-live="polite"></output><section>
-  <h2>现场观察</h2>
+  <h2>巡检点观察</h2>
   <form id="form">
     <label
-      >点位名称<input
-        id="site"
-        required
-        maxlength="80"
-        autocomplete="off"
-        placeholder="例如：南坡二号样点" /></label
+      >巡检点<select id="site" required></select></label
     ><label
-      >观察笔记<textarea id="note" required maxlength="3000"></textarea>
+      >读数项目<input
+        id="item"
+        required
+        maxlength="40"
+        autocomplete="off"
+        list="item-options"
+        placeholder="例如：滑油压力" /><datalist id="item-options"></datalist></label
+    ><label
+      >实测数值<input id="value" required inputmode="decimal" autocomplete="off" placeholder="例如：0.42" /></label
+    ><label
+      >标准范围<input id="range" required autocomplete="off" placeholder="例如：0.5-0.8" /></label
+    ><label
+      >观察备注<textarea id="note" maxlength="500"></textarea>
     </label>
     <div class="controls">
       <button id="locate" class="secondary" type="button">记录当前位置</button
@@ -24,8 +31,9 @@
 </section>
 <section>
   <div class="controls">
-    <h2>本机日志</h2>
-    <button id="export" class="secondary">导出日志</button>
+    <h2>本机待补传</h2>
+    <button id="sync" class="secondary" type="button">补传到台账</button>
+    <button id="export" class="secondary" type="button">导出日志</button>
   </div>
   <div id="items"></div>
 </section>

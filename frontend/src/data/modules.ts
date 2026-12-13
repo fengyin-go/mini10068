@@ -1,4 +1,4 @@
-import type { ModuleMeta } from './types'
+import type { ModuleMeta } from './types.ts'
 
 // 工作台从此处读取各模块的字段、状态和可执行操作。
 export const MODULES: ModuleMeta[] = [

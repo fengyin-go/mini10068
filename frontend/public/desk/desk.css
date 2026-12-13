@@ -116,6 +116,17 @@ article {
 article:first-child {
   border: 0;
 }
+article.synced {
+  border-left: 4px solid var(--accent);
+  padding-left: 10px;
+}
+article.conflict {
+  border-left: 4px solid #a22b28;
+  padding-left: 10px;
+}
+article.conflict small {
+  color: #a22b28;
+}
 output {
   display: block;
   color: var(--accent);

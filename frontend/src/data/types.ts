@@ -28,9 +28,27 @@ export type PageResult = {
   size: number
 }
 
+/** 一次动作落账后留下的回执：同请求号重投时原样返回，不再二次改写数据。 */
+export type ActionReceipt = {
+  receiptNo: string
+  module: string
+  rowId: number
+  action: string
+  requestKey: string
+  actor: string
+  at: string
+  status: string
+  detail: string
+  effects: string[]
+}
+
 export type ActionResult = {
   ok: boolean
   message: string
+  receipt?: ActionReceipt
+  /** 记录已被别处改写时为 true，调用方需要重新读取后再决定。 */
+  conflict?: boolean
+  replayed?: boolean
 }
 
 export type OverviewResult = {

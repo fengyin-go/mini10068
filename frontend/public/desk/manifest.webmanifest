@@ -1,6 +1,7 @@
 {
-  "name": "船舶机舱巡检",
-  "short_name": "船舶机舱巡检",
+  "name": "船舶机舱巡检 · 现场记录",
+  "short_name": "机舱现场",
+  "description": "按巡检点离线记录机舱读数，恢复联网后补传进业务台账。",
   "lang": "zh-CN",
   "id": "./index.html",
   "scope": "./",
