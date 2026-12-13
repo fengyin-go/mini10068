@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#166554"><title>船舶机舱巡检</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
+</head><body><main><header><a href="/vessel">业务模块</a><h1>船舶机舱巡检</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
+<output id="status" aria-live="polite"></output><section>
+  <h2>现场观察</h2>
+  <form id="form">
+    <label
+      >点位名称<input
+        id="site"
+        required
+        maxlength="80"
+        autocomplete="off"
+        placeholder="例如：南坡二号样点" /></label
+    ><label
+      >观察笔记<textarea id="note" required maxlength="3000"></textarea>
+    </label>
+    <div class="controls">
+      <button id="locate" class="secondary" type="button">记录当前位置</button
+      ><small id="location"></small>
+    </div>
+    <p><button>保存到本机</button></p>
+  </form>
+</section>
+<section>
+  <div class="controls">
+    <h2>本机日志</h2>
+    <button id="export" class="secondary">导出日志</button>
+  </div>
+  <div id="items"></div>
+</section>
+</main><script type="module" src="./main.js"></script></body></html>
